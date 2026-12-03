@@ -1,0 +1,12 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.4.5/schema.json",
+  "files": { "includes": ["**", "!src/routeTree.gen.ts"] },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "formatter": { "indentStyle": "space", "indentWidth": 2 },
+  "linter": {
+    "rules": {
+      "a11y": { "useSemanticElements": "off" },
+      "suspicious": { "noArrayIndexKey": "off" }
+    }
+  }
+}
