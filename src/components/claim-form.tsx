@@ -20,10 +20,10 @@ export function ClaimForm() {
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
   return (
-    <Card>
+    <Card className="border border-border/60 shadow-sm">
       <CardHeader>
         <CardTitle>
-          <h2>Sudah punya kode AP?</h2>
+          <h2>Sudah punya kode transaksi AP?</h2>
         </CardTitle>
         <CardDescription>
           Lanjutkan informasi pembelian yang sudah diberikan, tanpa membuat akun

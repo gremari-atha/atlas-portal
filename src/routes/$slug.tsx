@@ -5,6 +5,7 @@ import { PortalClient, PortalError } from "@/lib/client";
 import { getConfig } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
 import { StoreContext } from "@/lib/store-context";
+import { Store } from "lucide-react";
 export const Route = createFileRoute("/$slug")({ component: StoreLayout });
 function StoreLayout() {
   const { slug } = Route.useParams();
@@ -91,18 +92,25 @@ function StoreLayout() {
   const ready = session.slug === slug && session.ready;
   return (
     <StoreContext.Provider value={{ api, config, ready }}>
-      <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 p-4 sm:p-6">
-        <header className="flex min-w-0 items-center gap-3">
+      <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
+        <header className="flex min-w-0 items-center gap-3 border-b pb-5">
           {config.logo_url ? (
             <img
               className="size-12 rounded object-contain"
               src={config.logo_url}
               alt={`Logo ${config.brand_name}`}
             />
-          ) : null}
-          <h1 className="min-w-0 break-words text-xl font-semibold">
-            {config.brand_name || "Atlas Portal"}
-          </h1>
+          ) : (
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <Store className="size-5" />
+            </span>
+          )}
+          <div>
+            <h1 className="min-w-0 break-words font-heading text-sm font-semibold">
+              {config.brand_name || "Atlas Portal"}
+            </h1>
+            <p className="text-xs text-muted-foreground">Portal pembelian</p>
+          </div>
         </header>
         {!ready ? (
           <section aria-label="Sesi browser" className="flex flex-col gap-2">
@@ -115,14 +123,9 @@ function StoreLayout() {
             </Button>
           </section>
         ) : (
-          <>
-            <p className="sr-only" role="status">
-              Browser siap
-            </p>
-            <Button variant="ghost" disabled={working} onClick={initialize}>
-              Inisialisasi ulang sesi browser
-            </Button>
-          </>
+          <p className="sr-only" role="status">
+            Browser siap
+          </p>
         )}
         <main className="flex min-w-0 flex-1 flex-col gap-6">
           <Outlet />

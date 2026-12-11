@@ -33,13 +33,13 @@ it("scrubs credentials and aborts requests at the local server-bound deadline ev
   await act(async () => {
     render(<AccountContent checkoutId="one" />);
   });
-  expect(screen.getByText("Password: SYNTHETIC-PASSWORD")).toBeTruthy();
+  expect(screen.getByText("SYNTHETIC-PASSWORD")).toBeTruthy();
   const signal = state.api.read.mock.calls[0][1];
   now = 2100;
   await act(async () => {
     await vi.advanceTimersByTimeAsync(2250);
   });
-  expect(screen.queryByText("Password: SYNTHETIC-PASSWORD")).toBeNull();
+  expect(screen.queryByText("SYNTHETIC-PASSWORD")).toBeNull();
   expect(signal.aborted).toBe(true);
   expect(state.api.read).toHaveBeenCalledTimes(1);
 });
@@ -55,5 +55,5 @@ it("does not resurrect a delayed account response after navigating away", async 
   view.unmount();
   await act(async () => complete({ data }));
   expect(signal.aborted).toBe(true);
-  expect(screen.queryByText("Password: SYNTHETIC-PASSWORD")).toBeNull();
+  expect(screen.queryByText("SYNTHETIC-PASSWORD")).toBeNull();
 });

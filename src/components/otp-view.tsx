@@ -123,7 +123,7 @@ export function OTPContent({ id, live }: { id: string; live: () => boolean }) {
     (code.otp_type === "hotp" || clock.current.remaining(code.period_end) > 0);
   if (disabled) return null;
   return (
-    <Card>
+    <Card className="border border-border/60 shadow-sm">
       <CardHeader>
         <CardTitle>
           <h2>OTP</h2>

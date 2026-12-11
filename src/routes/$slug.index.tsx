@@ -14,6 +14,7 @@ import { useState } from "react";
 import { getCatalog, rupiah, durationLabel } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
 import { ClaimForm } from "@/components/claim-form";
+import { ImageIcon } from "lucide-react";
 export const Route = createFileRoute("/$slug/")({ component: CatalogPage });
 function CatalogPage() {
   const { config, api, ready } = useStore();
@@ -38,13 +39,14 @@ function CatalogPage() {
   });
   return (
     <>
+      <ClaimForm />
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2>Katalog</h2>
+            <h2 className="font-heading text-2xl font-bold">Katalog produk</h2>
           </CardTitle>
           <CardDescription>
-            Pembelian satu produk tanpa akun pelanggan.
+            Pilih produk yang sesuai dengan kebutuhanmu.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -70,26 +72,42 @@ function CatalogPage() {
               </Button>
             </p>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {query.data?.items.map((item) => (
-                <Card key={item.id}>
+                <Card
+                  key={item.id}
+                  className="border border-border/60 shadow-sm"
+                >
                   <CardHeader>
                     {item.image_url ? (
                       <img
                         src={item.image_url}
                         alt={item.name}
-                        className="aspect-video w-full object-contain"
+                        className="aspect-[16/10] w-full rounded-lg bg-muted object-contain"
                       />
+                    ) : (
+                      <div className="flex aspect-[16/10] flex-col items-center justify-center gap-2 rounded-lg bg-muted text-muted-foreground">
+                        <ImageIcon className="size-8 opacity-40" />
+                        <span>Tanpa gambar produk</span>
+                      </div>
+                    )}
+                    {item.available ? (
+                      <span className="mt-3 w-fit rounded-md bg-secondary px-2 py-1 text-xs">
+                        Tersedia
+                      </span>
                     ) : null}
                     <CardTitle>
-                      <h3>{item.name}</h3>
+                      <h3 className="text-base font-semibold">{item.name}</h3>
                     </CardTitle>
                     <CardDescription>
                       {item.variant_name} · {durationLabel(item.duration)}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <p>{rupiah(item.base_price)}</p>
+                    <p className="text-muted-foreground">Harga</p>
+                    <p className="text-base font-bold">
+                      {rupiah(item.base_price)}
+                    </p>
                     {!item.available ? <p>Stok habis</p> : null}
                   </CardContent>
                   <CardFooter>
@@ -135,7 +153,6 @@ function CatalogPage() {
           </p>
         </CardFooter>
       </Card>
-      <ClaimForm />
     </>
   );
 }

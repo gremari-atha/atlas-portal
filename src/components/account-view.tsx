@@ -137,27 +137,61 @@ export function AccountContent({ checkoutId }: { checkoutId: string }) {
       ) : null}
       {value ? (
         <>
-          <p role="timer">
-            Sisa akses informasi: {Math.ceil(vault.current.remaining() / 1000)}{" "}
-            detik. Tenggat tidak dimulai ulang.
-          </p>
-          <Card>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-primary">
+                Akses pembelian
+              </p>
+              <h2 className="mt-2 font-heading text-2xl font-bold">
+                Informasi akun
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Informasi untuk pembelian ini.
+              </p>
+            </div>
+            <p
+              role="timer"
+              className="rounded-md bg-primary/10 px-3 py-2 font-semibold text-primary"
+            >
+              Sisa akses informasi:{" "}
+              {Math.ceil(vault.current.remaining() / 1000)} detik. Tenggat tidak
+              dimulai ulang.
+            </p>
+          </div>
+          <Card className="border border-border/60 shadow-sm">
             <CardHeader>
               <CardTitle>
-                <h2>Informasi akun</h2>
+                <h2>Detail akun</h2>
               </CardTitle>
               <CardDescription>
                 Hanya untuk masa akses pembelian ini.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              <p className="break-all">Login: {value.login}</p>
-              <Button onClick={() => copy(value.login)}>Salin login</Button>
-              <p className="break-all">Password: {value.password}</p>
-              <Button onClick={() => copy(value.password)}>
-                Salin password
-              </Button>
-              <p>Profil: {value.profile}</p>
+              <div className="flex items-center justify-between gap-3 border-b pb-3">
+                <div className="min-w-0">
+                  <p className="text-muted-foreground">Login</p>
+                  <p className="break-all text-sm font-medium">{value.login}</p>
+                </div>
+                <Button variant="outline" onClick={() => copy(value.login)}>
+                  Salin login
+                </Button>
+              </div>
+              <div className="flex items-center justify-between gap-3 border-b pb-3">
+                <div className="min-w-0">
+                  <p className="text-muted-foreground">Password</p>
+                  <p className="break-all text-sm font-medium">
+                    {value.password}
+                  </p>
+                </div>
+                <Button variant="outline" onClick={() => copy(value.password)}>
+                  Salin password
+                </Button>
+              </div>
+              <p>
+                <span className="text-muted-foreground">Profil: </span>
+                {value.profile}
+              </p>
               {value.metadata ? (
                 <p className="break-words">{value.metadata}</p>
               ) : null}
@@ -167,7 +201,7 @@ export function AccountContent({ checkoutId }: { checkoutId: string }) {
             </CardFooter>
           </Card>
           {value.login_steps.length ? (
-            <Card>
+            <Card className="border border-border/60 shadow-sm">
               <CardHeader>
                 <CardTitle>
                   <h2>Panduan login</h2>

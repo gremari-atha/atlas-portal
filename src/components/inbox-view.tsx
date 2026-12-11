@@ -67,7 +67,7 @@ export function InboxContent({
   }, [api, id, before, disabled, live]);
   if (disabled) return null;
   return (
-    <Card>
+    <Card className="border border-border/60 shadow-sm">
       <CardHeader>
         <CardTitle>
           <h2>Inbox</h2>
@@ -83,10 +83,12 @@ export function InboxContent({
         {data?.messages.map((message) => (
           <section
             key={message.id}
-            className="flex min-w-0 flex-col gap-2 border-b py-3"
+            className="flex min-w-0 flex-col items-start gap-2 rounded-lg border p-3"
           >
-            <h3>{message.subject}</h3>
-            <p>{new Date(message.received_at).toLocaleString("id-ID")}</p>
+            <h3 className="font-medium">{message.subject}</h3>
+            <p className="text-xs text-muted-foreground">
+              {new Date(message.received_at).toLocaleString("id-ID")}
+            </p>
             {message.extract_method.toUpperCase() === "RAW" ? (
               <Button
                 variant="outline"
@@ -94,11 +96,13 @@ export function InboxContent({
                   if (live()) setRaw(message.id);
                 }}
               >
-                Lihat RAW {message.subject}
+                Lihat email <span className="sr-only">{message.subject}</span>
               </Button>
             ) : (
               <>
-                <p className="whitespace-pre-wrap break-all">{message.value}</p>
+                <p className="whitespace-pre-wrap break-all text-sm font-bold">
+                  {message.value}
+                </p>
                 <Button
                   variant="outline"
                   onClick={async () => {
@@ -122,8 +126,8 @@ export function InboxContent({
             if (!v) setRaw(undefined);
           }}
         >
-          <DialogContent>
-            <DialogTitle>Email RAW</DialogTitle>
+          <DialogContent className="md:max-w-4xl">
+            <DialogTitle>Konten Asli Email (RAW)</DialogTitle>
             <DialogDescription>
               Dokumen terisolasi tanpa script, resource eksternal, atau izin
               navigasi.
@@ -131,7 +135,7 @@ export function InboxContent({
             {raw && live() ? (
               <iframe
                 title="Isi email RAW"
-                className="h-80 w-full border"
+                className="h-[60vh] w-full rounded-lg border bg-white"
                 sandbox=""
                 referrerPolicy="no-referrer"
                 src={api.rawURL(id, raw)}
