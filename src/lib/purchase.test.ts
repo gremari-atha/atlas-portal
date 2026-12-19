@@ -30,6 +30,15 @@ const data = {
   whatsapp: "+628123456789",
   access: { state: "unavailable" },
 };
+it("defaults legacy checkout windows to 10 minutes and accepts configured minutes", () => {
+  expect(Purchase.parse(data).access_window_minutes).toBe(10);
+  expect(
+    Purchase.parse({ ...data, access_window_minutes: 30 }).access_window_minutes,
+  ).toBe(30);
+  expect(() =>
+    Purchase.parse({ ...data, access_window_minutes: 0 }),
+  ).toThrow();
+});
 it("separates paid money from ready/failed/unknown fulfillment and access states", () => {
   const p = Purchase.parse(data);
   expect(p.total).toBe(5937);

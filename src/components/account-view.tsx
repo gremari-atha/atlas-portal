@@ -1,4 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BookOpenCheck,
+  ClockAlert,
+  Copy,
+  KeyRound,
+  RefreshCw,
+  ShieldCheck,
+  Timer,
+  UserRound,
+} from "lucide-react";
 import { Account, type AccountView } from "@/lib/access";
 import { AccessWindow } from "@/lib/access-window";
 import { PortalError } from "@/lib/client";
@@ -14,6 +24,7 @@ import {
 } from "@/components/ui/card";
 import { InboxContent } from "./inbox-view";
 import { OTPContent } from "./otp-view";
+
 export function AccountContent({ checkoutId }: { checkoutId: string }) {
   const { api } = useStore();
   const vault = useRef(new AccessWindow<AccountView>());
@@ -119,118 +130,209 @@ export function AccountContent({ checkoutId }: { checkoutId: string }) {
   }
   if (expired)
     return (
-      <p role="alert">
-        Waktu akses informasi akun telah habis atau tidak tersedia untuk browser
-        ini. Informasi login, email dan OTP disembunyikan. Hubungi bantuan
-        WhatsApp.
-      </p>
+      <Card className="mx-auto w-full max-w-xl">
+        <CardContent className="flex flex-col items-center gap-4 py-4 text-center">
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-warning-soft text-warning">
+            <ClockAlert className="size-6" aria-hidden="true" />
+          </span>
+          <h2 className="font-heading text-2xl font-bold tracking-tight">
+            Waktu akses telah habis
+          </h2>
+          <p
+            role="alert"
+            className="max-w-md text-sm leading-relaxed text-muted-foreground"
+          >
+            Waktu akses informasi akun telah habis atau tidak tersedia untuk
+            browser ini. Informasi login, email dan OTP disembunyikan. Hubungi
+            bantuan WhatsApp.
+          </p>
+        </CardContent>
+      </Card>
     );
   return (
     <>
       {error ? (
-        <p role="alert">
-          {error}{" "}
-          <Button variant="outline" onClick={() => setRevision((v) => v + 1)}>
+        <div
+          role="alert"
+          className="mx-auto flex w-full max-w-4xl flex-col gap-3 rounded-2xl border border-destructive/25 bg-destructive-soft p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p className="text-sm leading-relaxed font-medium text-destructive">
+            {error}
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-fit shrink-0"
+            onClick={() => setRevision((v) => v + 1)}
+          >
+            <RefreshCw className="size-4" aria-hidden="true" />
             Baca ulang informasi
           </Button>
-        </p>
+        </div>
       ) : null}
       {value ? (
-        <>
-          <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-medium text-primary">
+              <p className="text-[11px] font-bold tracking-[0.2em] text-primary uppercase">
                 Akses pembelian
               </p>
-              <h2 className="mt-2 font-heading text-2xl font-bold">
+              <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Informasi akun
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Informasi untuk pembelian ini.
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Semua yang kamu butuhkan untuk mengakses pembelian ini.
               </p>
             </div>
             <p
               role="timer"
-              className="rounded-md bg-primary/10 px-3 py-2 font-semibold text-primary"
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-4 py-2 text-xs font-semibold text-primary-soft-foreground"
             >
+              <Timer className="size-4 shrink-0" aria-hidden="true" />
               Sisa akses informasi:{" "}
               {Math.ceil(vault.current.remaining() / 1000)} detik. Tenggat tidak
               dimulai ulang.
             </p>
           </div>
-          <Card className="border border-border/60 shadow-sm">
+          <Card>
             <CardHeader>
-              <CardTitle>
-                <h2>Detail akun</h2>
-              </CardTitle>
-              <CardDescription>
-                Hanya untuk masa akses pembelian ini.
-              </CardDescription>
+              <div className="flex items-start gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <UserRound className="size-4.5" aria-hidden="true" />
+                </span>
+                <div>
+                  <CardTitle>
+                    <h2 className="text-lg">Detail akun</h2>
+                  </CardTitle>
+                  <CardDescription className="mt-1">
+                    Hanya untuk masa akses pembelian ini.
+                  </CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3 border-b pb-3">
+              <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-surface/60 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="text-muted-foreground">Login</p>
-                  <p className="break-all text-sm font-medium">{value.login}</p>
+                  <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
+                    <KeyRound className="size-3.5" aria-hidden="true" />
+                    Login
+                  </p>
+                  <p className="mt-1.5 font-mono text-sm font-semibold break-all text-foreground">
+                    {value.login}
+                  </p>
                 </div>
-                <Button variant="outline" onClick={() => copy(value.login)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-fit shrink-0"
+                  onClick={() => copy(value.login)}
+                >
+                  <Copy className="size-3.5" aria-hidden="true" />
                   Salin login
                 </Button>
               </div>
-              <div className="flex items-center justify-between gap-3 border-b pb-3">
+              <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-surface/60 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="text-muted-foreground">Password</p>
-                  <p className="break-all text-sm font-medium">
+                  <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
+                    <ShieldCheck className="size-3.5" aria-hidden="true" />
+                    Password
+                  </p>
+                  <p className="mt-1.5 font-mono text-sm font-semibold break-all text-foreground">
                     {value.password}
                   </p>
                 </div>
-                <Button variant="outline" onClick={() => copy(value.password)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-fit shrink-0"
+                  onClick={() => copy(value.password)}
+                >
+                  <Copy className="size-3.5" aria-hidden="true" />
                   Salin password
                 </Button>
               </div>
-              <p>
+              <p className="rounded-xl border border-border/60 bg-surface/50 px-4 py-3 text-sm leading-relaxed">
                 <span className="text-muted-foreground">Profil: </span>
                 {value.profile}
               </p>
-              {value.metadata ? (
-                <p className="break-words">{value.metadata}</p>
+              {value.profile_metadata.length ? (
+                <div className="flex flex-col gap-2">
+                  {value.profile_metadata.map((entry, index) => (
+                    <p
+                      key={`${entry.title}-${index}`}
+                      className="rounded-xl border border-border/60 bg-surface/50 px-4 py-3 text-sm leading-relaxed break-words"
+                    >
+                      <span className="font-semibold text-foreground">
+                        {entry.title}:
+                      </span>{" "}
+                      <span className="text-muted-foreground">
+                        {entry.value}
+                      </span>
+                    </p>
+                  ))}
+                </div>
               ) : null}
             </CardContent>
-            <CardFooter>
-              <p>Jangan membagikan informasi akun atau OTP.</p>
+            <CardFooter className="gap-2.5">
+              <ShieldCheck
+                className="size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Jangan membagikan informasi akun atau OTP.
+              </p>
             </CardFooter>
           </Card>
           {value.login_steps.length ? (
-            <Card className="border border-border/60 shadow-sm">
+            <Card>
               <CardHeader>
-                <CardTitle>
-                  <h2>Panduan login</h2>
-                </CardTitle>
-                <CardDescription>
-                  Ikuti langkah secara berurutan.
-                </CardDescription>
+                <div className="flex items-start gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                    <BookOpenCheck className="size-4.5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <CardTitle>
+                      <h2 className="text-lg">Panduan login</h2>
+                    </CardTitle>
+                    <CardDescription className="mt-1">
+                      Ikuti langkah secara berurutan.
+                    </CardDescription>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
                 <ol className="flex flex-col gap-4">
                   {value.login_steps.map((step, index) => (
-                    <li key={index} className="flex flex-col gap-2">
+                    <li
+                      key={index}
+                      className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-surface/50 p-4 sm:p-5"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary font-heading text-xs font-bold text-primary-foreground shadow-sm">
+                          {index + 1}
+                        </span>
+                        <h3 className="font-heading text-base font-bold tracking-tight text-foreground">
+                          {step.title}
+                        </h3>
+                      </div>
                       {step.image_url ? (
                         <img
                           src={step.image_url}
                           alt={`Panduan ${index + 1}`}
-                          className="max-w-full object-contain"
+                          className="max-w-full rounded-xl border border-border/60 object-contain"
                         />
                       ) : null}
-                      <h3>
-                        {index + 1}. {step.title}
-                      </h3>
-                      <p className="whitespace-pre-wrap">{step.description}</p>
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">
+                        {step.description}
+                      </p>
                     </li>
                   ))}
                 </ol>
               </CardContent>
               <CardFooter>
-                <p>Hubungi bantuan jika panduan belum menyelesaikan kendala.</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Hubungi bantuan jika panduan belum menyelesaikan kendala.
+                </p>
               </CardFooter>
             </Card>
           ) : null}
@@ -238,9 +340,22 @@ export function AccountContent({ checkoutId }: { checkoutId: string }) {
             <InboxContent id={checkoutId} live={live} />
           ) : null}
           {value.enable_otp ? <OTPContent id={checkoutId} live={live} /> : null}
-        </>
+        </div>
       ) : (
-        <p role="status">Memuat informasi akun…</p>
+        <div className="mx-auto w-full max-w-4xl">
+          <p role="status" className="sr-only">
+            Memuat informasi akun…
+          </p>
+          <div
+            aria-hidden="true"
+            className="flex animate-pulse flex-col gap-4 rounded-2xl border border-border/70 bg-card p-6"
+          >
+            <div className="h-7 w-44 rounded-lg bg-muted" />
+            <div className="h-4 w-64 rounded-lg bg-muted" />
+            <div className="mt-2 h-24 w-full rounded-2xl bg-muted" />
+            <div className="h-24 w-full rounded-2xl bg-muted" />
+          </div>
+        </div>
       )}
     </>
   );

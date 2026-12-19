@@ -1,9 +1,19 @@
 import { z } from "zod";
 import type { PortalClient } from "./client";
+export const ColorTheme = z.enum([
+  "ocean",
+  "indigo",
+  "emerald",
+  "amber",
+  "rose",
+  "graphite",
+]);
+export type ColorTheme = z.infer<typeof ColorTheme>;
 export const Config = z.object({
   brand_name: z.string(),
   whatsapp: z.string(),
   theme: z.enum(["light", "dark"]),
+  color_theme: ColorTheme.default("ocean"),
   sales_enabled: z.boolean(),
   logo_url: z.string().nullable(),
   configured: z.boolean(),
@@ -23,6 +33,7 @@ export const Item = z.object({
   image_url: z.string().nullable(),
   available: z.boolean(),
   rules: z.array(z.string()).default([]),
+  tags: z.array(z.string()).default([]),
 });
 export type Listing = z.infer<typeof Item>;
 export const Sale = z.object({

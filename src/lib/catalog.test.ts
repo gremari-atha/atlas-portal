@@ -1,5 +1,20 @@
 import { expect, it } from "vitest";
-import { Item, Quote } from "./catalog";
+import { Config, Item, Quote } from "./catalog";
+it("defaults older portal configs to Samudra and accepts only known color themes", () => {
+  const base = {
+    brand_name: "Synthetic",
+    whatsapp: "+628123456789",
+    theme: "light",
+    sales_enabled: true,
+    logo_url: null,
+    configured: true,
+  };
+  expect(Config.parse(base).color_theme).toBe("ocean");
+  expect(Config.parse({ ...base, color_theme: "rose" }).color_theme).toBe(
+    "rose",
+  );
+  expect(() => Config.parse({ ...base, color_theme: "neon" })).toThrow();
+});
 it("keeps opaque IDs and server-priced quote values without recomputing payment", () => {
   const item = Item.parse({
     id: "9007199254740993",
@@ -14,6 +29,13 @@ it("keeps opaque IDs and server-priced quote values without recomputing payment"
   expect(item.id).toBe("9007199254740993");
   expect(item).not.toHaveProperty("reserved_count");
   expect(item.rules).toEqual([]);
+  expect(item.tags).toEqual([]);
+  expect(
+    Item.parse({
+      ...item,
+      tags: ["Paket 1 bulan", "Lisensi tahunan"],
+    }).tags,
+  ).toEqual(["Paket 1 bulan", "Lisensi tahunan"]);
   const quote = Quote.parse({
     version: 1,
     listing_id: "9007199254740993",

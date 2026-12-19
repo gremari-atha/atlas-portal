@@ -1,7 +1,7 @@
-// Copied dashboard field layout, without the tenant form/auth shell.
 import type * as React from "react";
 import { Label as Primitive } from "radix-ui";
 import { cn } from "@/lib/utils";
+
 export function FieldGroup({
   className,
   ...props
@@ -40,7 +40,7 @@ export function FieldLabel({
     <Primitive.Root
       data-slot="field-label"
       className={cn(
-        "flex w-fit gap-2 text-xs leading-snug group-data-[disabled=true]/field:opacity-50",
+        "flex w-fit gap-2 text-sm leading-snug font-medium text-foreground group-data-[disabled=true]/field:opacity-50",
         className,
       )}
       {...props}

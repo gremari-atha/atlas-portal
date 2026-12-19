@@ -19,6 +19,7 @@ export const Purchase = z.object({
   server_time: z.string(),
   ap_id: z.string().optional(),
   whatsapp: z.string(),
+  access_window_minutes: z.number().int().min(1).max(1440).default(10),
   access: z.object({
     state: z.string(),
     access_expires_at: z.string().optional(),

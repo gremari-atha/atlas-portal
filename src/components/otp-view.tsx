@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Copy, KeyRound, RefreshCw, ShieldCheck } from "lucide-react";
 import { OTP, type OTPView } from "@/lib/access";
 import { ServerClock } from "@/lib/clock";
 import { PortalError } from "@/lib/client";
@@ -12,6 +13,7 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
+
 export function OTPContent({ id, live }: { id: string; live: () => boolean }) {
   const { api } = useStore();
   const clock = useRef(new ServerClock());
@@ -123,36 +125,64 @@ export function OTPContent({ id, live }: { id: string; live: () => boolean }) {
     (code.otp_type === "hotp" || clock.current.remaining(code.period_end) > 0);
   if (disabled) return null;
   return (
-    <Card className="border border-border/60 shadow-sm">
+    <Card>
       <CardHeader>
-        <CardTitle>
-          <h2>OTP</h2>
-        </CardTitle>
-        <CardDescription>
-          Kode dihitung server. Tidak ada seed atau URI provisioning di browser.
-        </CardDescription>
+        <div className="flex items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <KeyRound className="size-4.5" aria-hidden="true" />
+          </span>
+          <div>
+            <CardTitle>
+              <h2 className="text-lg">OTP</h2>
+            </CardTitle>
+            <CardDescription className="mt-1">
+              Gunakan kode ini saat diminta oleh layanan.
+            </CardDescription>
+          </div>
+        </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {visible ? (
-          <>
-            <p className="font-mono text-xl">{code.code}</p>
+          <div className="flex flex-col items-center gap-2.5 rounded-2xl border border-primary/20 bg-primary-soft/70 p-5 text-center">
+            <p className="text-[10px] font-bold tracking-[0.18em] text-primary-soft-foreground/75 uppercase">
+              Kode OTP
+            </p>
+            <p className="font-mono text-3xl font-bold tracking-[0.22em] text-primary-soft-foreground sm:text-4xl">
+              {code.code}
+            </p>
             {code.otp_type !== "hotp" ? (
-              <p>
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs font-semibold text-primary-soft-foreground shadow-sm">
+                <RefreshCw className="size-3.5" aria-hidden="true" />
                 Sisa periode OTP:{" "}
                 {Math.ceil(clock.current.remaining(code.period_end) / 1000)}{" "}
                 detik
               </p>
             ) : (
-              <p>HOTP tidak memakai countdown.</p>
+              <p className="text-xs font-medium text-primary-soft-foreground/80">
+                HOTP tidak memakai countdown.
+              </p>
             )}
-          </>
+          </div>
         ) : (
-          <p role="status">OTP belum tersedia atau periode kode sudah habis.</p>
+          <p
+            role="status"
+            className="rounded-2xl border border-dashed border-border bg-surface/50 px-4 py-6 text-center text-sm text-muted-foreground"
+          >
+            OTP belum tersedia atau periode kode sudah habis.
+          </p>
         )}
-        {error ? <p role="status">{error}</p> : null}
+        {error ? (
+          <p
+            role="status"
+            className="rounded-xl border border-warning/25 bg-warning-soft px-3.5 py-3 text-xs leading-relaxed font-medium text-foreground"
+          >
+            {error}
+          </p>
+        ) : null}
       </CardContent>
       <CardFooter className="flex flex-wrap gap-2">
         <Button disabled={busy || !live()} onClick={copy}>
+          <Copy className="size-4" aria-hidden="true" />
           {operation.current ? "Salin ulang operasi yang sama" : "Salin OTP"}
         </Button>
         {code?.otp_type === "hotp" && operation.current ? (
@@ -168,6 +198,10 @@ export function OTPContent({ id, live }: { id: string; live: () => boolean }) {
             Siapkan HOTP berikutnya
           </Button>
         ) : null}
+        <span className="ml-auto hidden items-center gap-1.5 text-[11px] text-muted-foreground sm:inline-flex">
+          <ShieldCheck className="size-3.5" aria-hidden="true" />
+          Jangan bagikan kode ini
+        </span>
       </CardFooter>
     </Card>
   );

@@ -4,11 +4,16 @@ export const Window = z.object({
   server_time: z.string(),
   access_expires_at: z.string(),
 });
+export const ProfileMetadataEntry = z.object({
+  title: z.string(),
+  value: z.string(),
+});
+export type ProfileMetadataEntryView = z.infer<typeof ProfileMetadataEntry>;
 export const Account = Window.extend({
   login: z.string(),
   password: z.string(),
   profile: z.string(),
-  metadata: z.string().optional(),
+  profile_metadata: z.array(ProfileMetadataEntry).default([]),
   enable_inbox: z.boolean(),
   enable_otp: z.boolean(),
   login_steps: z

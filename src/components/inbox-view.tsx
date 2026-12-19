@@ -1,4 +1,12 @@
 import { useEffect, useState } from "react";
+import {
+  ChevronLeft,
+  ClipboardCheck,
+  Mail,
+  MailOpen,
+  RefreshCw,
+  TriangleAlert,
+} from "lucide-react";
 import { useStore } from "@/lib/store-context";
 import { Inbox, type InboxView } from "@/lib/access";
 import { PortalError } from "@/lib/client";
@@ -17,6 +25,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+
 export function InboxContent({
   id,
   live,
@@ -67,44 +76,94 @@ export function InboxContent({
   }, [api, id, before, disabled, live]);
   if (disabled) return null;
   return (
-    <Card className="border border-border/60 shadow-sm">
+    <Card>
       <CardHeader>
-        <CardTitle>
-          <h2>Inbox</h2>
-        </CardTitle>
-        <CardDescription>
-          Hanya email sejak jendela ini dibuka dan subject yang diizinkan.
-        </CardDescription>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+              <Mail className="size-4.5" aria-hidden="true" />
+            </span>
+            <div>
+              <CardTitle>
+                <h2 className="text-lg">Inbox</h2>
+              </CardTitle>
+              <CardDescription className="mt-1">
+                Hanya email sejak jendela ini dibuka dan subject yang diizinkan.
+              </CardDescription>
+            </div>
+          </div>
+          {data?.messages.length ? (
+            <span className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+              {data.messages.length} pesan
+            </span>
+          ) : null}
+        </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        {error ? <p role="alert">{error}</p> : null}
-        {!data && !error ? <p role="status">Memuat inbox…</p> : null}
-        {data?.messages.length === 0 ? <p>Belum ada pesan.</p> : null}
-        {data?.messages.map((message) => (
-          <section
-            key={message.id}
-            className="flex min-w-0 flex-col items-start gap-2 rounded-lg border p-3"
+        {error ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-destructive/25 bg-destructive-soft px-3.5 py-3 text-xs leading-relaxed font-medium text-destructive"
           >
-            <h3 className="font-medium">{message.subject}</h3>
-            <p className="text-xs text-muted-foreground">
-              {new Date(message.received_at).toLocaleString("id-ID")}
+            <TriangleAlert
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <p>{error}</p>
+          </div>
+        ) : null}
+        {!data && !error ? (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-xl bg-surface/70 px-3.5 py-3 text-sm text-muted-foreground"
+          >
+            <RefreshCw
+              className="size-4 animate-spin"
+              aria-hidden="true"
+            />
+            Memuat inbox…
+          </p>
+        ) : null}
+        {data?.messages.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-surface/50 px-4 py-8 text-center">
+            <MailOpen className="size-5 text-muted-foreground" aria-hidden="true" />
+            <p className="text-sm font-medium text-foreground">
+              Belum ada pesan.
             </p>
+          </div>
+        ) : null}
+        {data?.messages.map((message) => (
+          <article
+            key={message.id}
+            className="flex min-w-0 flex-col items-start gap-3 rounded-2xl border border-border/70 bg-surface/50 p-4"
+          >
+            <div className="flex w-full min-w-0 flex-col gap-1">
+              <h3 className="font-heading text-sm font-bold tracking-tight text-foreground">
+                {message.subject}
+              </h3>
+              <p className="text-[11px] font-medium text-muted-foreground">
+                {new Date(message.received_at).toLocaleString("id-ID")}
+              </p>
+            </div>
             {message.extract_method.toUpperCase() === "RAW" ? (
               <Button
                 variant="outline"
+                size="sm"
                 onClick={() => {
                   if (live()) setRaw(message.id);
                 }}
               >
+                <Mail className="size-3.5" aria-hidden="true" />
                 Lihat email <span className="sr-only">{message.subject}</span>
               </Button>
             ) : (
               <>
-                <p className="whitespace-pre-wrap break-all text-sm font-bold">
+                <p className="w-full rounded-xl border border-border/60 bg-card px-3.5 py-2.5 font-mono text-sm leading-relaxed font-semibold break-all text-foreground">
                   {message.value}
                 </p>
                 <Button
                   variant="outline"
+                  size="sm"
                   onClick={async () => {
                     if (!live()) return;
                     try {
@@ -114,11 +173,12 @@ export function InboxContent({
                     }
                   }}
                 >
+                  <ClipboardCheck className="size-3.5" aria-hidden="true" />
                   Salin pesan
                 </Button>
               </>
             )}
-          </section>
+          </article>
         ))}
         <Dialog
           open={!!raw && live()}
@@ -127,15 +187,19 @@ export function InboxContent({
           }}
         >
           <DialogContent className="md:max-w-4xl">
-            <DialogTitle>Konten Asli Email (RAW)</DialogTitle>
-            <DialogDescription>
-              Dokumen terisolasi tanpa script, resource eksternal, atau izin
-              navigasi.
-            </DialogDescription>
+            <div className="space-y-1.5">
+              <DialogTitle className="font-heading text-lg font-bold tracking-tight">
+                Konten Asli Email (RAW)
+              </DialogTitle>
+              <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
+                Dokumen terisolasi tanpa script, resource eksternal, atau izin
+                navigasi.
+              </DialogDescription>
+            </div>
             {raw && live() ? (
               <iframe
                 title="Isi email RAW"
-                className="h-[60vh] w-full rounded-lg border bg-white"
+                className="h-[60vh] w-full rounded-xl border border-border bg-white"
                 sandbox=""
                 referrerPolicy="no-referrer"
                 src={api.rawURL(id, raw)}
@@ -144,21 +208,25 @@ export function InboxContent({
           </DialogContent>
         </Dialog>
       </CardContent>
-      <CardFooter className="flex flex-wrap gap-2">
-        {before ? (
-          <Button variant="outline" onClick={() => setBefore("")}>
-            Pesan terbaru
-          </Button>
-        ) : null}
-        {data?.messages.length === 50 ? (
-          <Button
-            variant="outline"
-            onClick={() => setBefore(data.messages.at(-1)?.id ?? "")}
-          >
-            Pesan lebih lama
-          </Button>
-        ) : null}
-      </CardFooter>
+      {before || data?.messages.length === 50 ? (
+        <CardFooter className="flex flex-wrap gap-2">
+          {before ? (
+            <Button variant="outline" size="sm" onClick={() => setBefore("")}>
+              <ChevronLeft className="size-3.5" aria-hidden="true" />
+              Pesan terbaru
+            </Button>
+          ) : null}
+          {data?.messages.length === 50 ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setBefore(data.messages.at(-1)?.id ?? "")}
+            >
+              Pesan lebih lama
+            </Button>
+          ) : null}
+        </CardFooter>
+      ) : null}
     </Card>
   );
 }

@@ -43,6 +43,30 @@ it("scrubs credentials and aborts requests at the local server-bound deadline ev
   expect(signal.aborted).toBe(true);
   expect(state.api.read).toHaveBeenCalledTimes(1);
 });
+it("renders configured profile metadata per title and never renders raw metadata", async () => {
+  state.api.read
+    .mockResolvedValueOnce({
+      data: {
+        ...data,
+        access_expires_at: "2026-12-03T12:10:00Z",
+        metadata: "DO-NOT-SHOW-RAW",
+        profile_metadata: [
+          { title: "PIN", value: "1234" },
+          { title: "Hilang", value: "-" },
+        ],
+      },
+    })
+    .mockReturnValue(new Promise(() => {}));
+  await act(async () => {
+    render(<AccountContent checkoutId="one" />);
+  });
+  expect(screen.getByText("PIN:").closest("p")?.textContent).toBe("PIN: 1234");
+  expect(screen.getByText("Hilang:").closest("p")?.textContent).toBe(
+    "Hilang: -",
+  );
+  expect(screen.queryByText(/DO-NOT-SHOW-RAW/)).toBeNull();
+  expect(screen.queryByText("Metadata produk")).toBeNull();
+});
 it("does not resurrect a delayed account response after navigating away", async () => {
   let complete!: (v: unknown) => void;
   state.api.read.mockReturnValue(
