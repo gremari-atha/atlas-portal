@@ -10,7 +10,7 @@ const data = {
     variant_name: "Hour",
     base_price: 7000,
     principal: 5900,
-    duration: 3600,
+    duration: 3_600_000,
     rules: [],
     promo: null,
   },
@@ -33,11 +33,10 @@ const data = {
 it("defaults legacy checkout windows to 10 minutes and accepts configured minutes", () => {
   expect(Purchase.parse(data).access_window_minutes).toBe(10);
   expect(
-    Purchase.parse({ ...data, access_window_minutes: 30 }).access_window_minutes,
+    Purchase.parse({ ...data, access_window_minutes: 30 })
+      .access_window_minutes,
   ).toBe(30);
-  expect(() =>
-    Purchase.parse({ ...data, access_window_minutes: 0 }),
-  ).toThrow();
+  expect(() => Purchase.parse({ ...data, access_window_minutes: 0 })).toThrow();
 });
 it("separates paid money from ready/failed/unknown fulfillment and access states", () => {
   const p = Purchase.parse(data);

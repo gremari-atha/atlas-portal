@@ -104,9 +104,14 @@ export const rupiah = (value: number) =>
     currency: "IDR",
     maximumFractionDigits: 0,
   }).format(value);
-export const durationLabel = (seconds: number) =>
-  seconds % 86400 === 0
-    ? `${seconds / 86400} hari`
-    : seconds % 3600 === 0
-      ? `${seconds / 3600} jam`
-      : `${Math.ceil(seconds / 60)} menit`;
+const MS_PER_DAY = 86_400_000;
+const MS_PER_HOUR = 3_600_000;
+const MS_PER_MINUTE = 60_000;
+export const durationLabel = (milliseconds: number): string | null => {
+  if (!Number.isFinite(milliseconds) || milliseconds <= 0) return null;
+  return milliseconds % MS_PER_DAY === 0
+    ? `${milliseconds / MS_PER_DAY} hari`
+    : milliseconds % MS_PER_HOUR === 0
+      ? `${milliseconds / MS_PER_HOUR} jam`
+      : `${Math.ceil(milliseconds / MS_PER_MINUTE)} menit`;
+};

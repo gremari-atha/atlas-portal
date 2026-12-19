@@ -195,6 +195,7 @@ function QuotePage() {
   }
   const rules = quote?.rules ?? item?.rules ?? [];
   const price = quote?.base_price ?? item?.base_price ?? 0;
+  const duration = item ? durationLabel(item.duration) : null;
   return (
     <>
       <Button
@@ -267,10 +268,12 @@ function QuotePage() {
                 </div>
                 <div className="flex min-w-0 flex-col">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary-soft-foreground">
-                      <Clock3 className="size-3.5" aria-hidden="true" />
-                      {durationLabel(item.duration)}
-                    </span>
+                    {duration ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary-soft-foreground">
+                        <Clock3 className="size-3.5" aria-hidden="true" />
+                        {duration}
+                      </span>
+                    ) : null}
                     {item.tags.map((tag, index) => (
                       <span
                         key={`${tag}-${index}`}
@@ -431,8 +434,7 @@ function QuotePage() {
                       ? `Promo aktif: ${quote.promo.code}`
                       : "Tanpa promo"}
                   </p>
-                  {quote?.promo &&
-                  promo.toUpperCase() !== quote.promo.code ? (
+                  {quote?.promo && promo.toUpperCase() !== quote.promo.code ? (
                     <p
                       role="status"
                       className="rounded-xl border border-warning/25 bg-warning-soft px-3.5 py-3 text-xs leading-relaxed font-medium text-foreground"

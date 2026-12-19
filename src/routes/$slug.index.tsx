@@ -217,7 +217,10 @@ function CatalogPage() {
           </div>
           {config.sales_enabled && query.data?.items.length ? (
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border/70 bg-card px-3.5 py-2 text-xs font-medium text-muted-foreground shadow-sm">
-              <ShoppingBag className="size-3.5 text-primary" aria-hidden="true" />
+              <ShoppingBag
+                className="size-3.5 text-primary"
+                aria-hidden="true"
+              />
               {query.data.pages > 1
                 ? `Halaman ${page} dari ${query.data.pages}`
                 : `${query.data.items.length} produk tersedia`}
@@ -290,88 +293,98 @@ function CatalogPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {query.data?.items.map((item) => (
-              <article
-                key={item.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--shadow)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-[var(--shadow-lift)]"
-              >
-                <div className="relative m-2 mb-0 overflow-hidden rounded-[1rem] bg-surface">
-                  {item.image_url ? (
-                    <img
-                      src={item.image_url}
-                      alt={item.name}
-                      loading="lazy"
-                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
-                    />
-                  ) : (
-                    <div className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-2.5 bg-[radial-gradient(circle_at_25%_20%,var(--primary-soft),transparent_58%),radial-gradient(circle_at_82%_82%,var(--hero-glow),transparent_52%)] text-muted-foreground">
-                      <span className="flex size-12 items-center justify-center rounded-2xl bg-card/80 text-primary shadow-sm">
-                        <ImageIcon className="size-5" aria-hidden="true" />
-                      </span>
-                      <span className="text-xs font-medium">
-                        Tanpa gambar produk
-                      </span>
-                    </div>
-                  )}
-                  {item.available ? (
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-semibold text-success shadow-sm backdrop-blur">
-                      <span className="size-1.5 rounded-full bg-success" />
-                      Tersedia
-                    </span>
-                  ) : null}
-                </div>
-                <div className="flex flex-1 flex-col px-5 pt-4 pb-5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {!item.available ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-                        Stok habis
-                      </span>
-                    ) : null}
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-medium text-primary-soft-foreground">
-                      <Clock3 className="size-3" aria-hidden="true" />
-                      {durationLabel(item.duration)}
-                    </span>
-                    {item.tags.map((tag, index) => (
-                      <span
-                        key={`${tag}-${index}`}
-                        className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <h3 className="mt-3 font-heading text-lg leading-snug font-bold tracking-tight text-foreground">
-                    {item.name}
-                  </h3>
-                  <div className="mt-auto flex items-end justify-between gap-3 pt-5">
-                    <div>
-                      <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                        Harga
-                      </p>
-                      <p className="mt-1 font-heading text-xl font-bold tracking-tight text-foreground">
-                        {rupiah(item.base_price)}
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    asChild
-                    size="lg"
-                    variant={item.available ? "default" : "secondary"}
-                    disabled={!item.available || !ready}
-                    className="mt-4 w-full justify-between rounded-xl px-4"
-                  >
-                    <Link
-                      to="/$slug/listings/$listingId"
-                      params={{ slug: api.slug, listingId: item.id }}
-                      disabled={!item.available || !ready}
+            {query.data?.items.map((item) => {
+              const duration = durationLabel(item.duration);
+              return (
+                <article
+                  key={item.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--shadow)] transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-[var(--shadow-lift)]"
+                >
+                  <div className="relative m-2 mb-0 overflow-hidden rounded-[1rem] bg-surface">
+                    {item.image_url ? (
+                      <img
+                        src={item.image_url}
+                        alt={item.name}
+                        loading="lazy"
+                        className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
+                      />
+                    ) : (
+                      <div className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-2.5 bg-[radial-gradient(circle_at_25%_20%,var(--primary-soft),transparent_58%),radial-gradient(circle_at_82%_82%,var(--hero-glow),transparent_52%)] text-muted-foreground">
+                        <span className="flex size-12 items-center justify-center rounded-2xl bg-card/80 text-primary shadow-sm">
+                          <ImageIcon className="size-5" aria-hidden="true" />
+                        </span>
+                        <span className="text-xs font-medium">
+                          Tanpa gambar produk
+                        </span>
+                      </div>
+                    )}
+                    <span
+                      className={
+                        item.available
+                          ? "absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-success-soft/95 px-2.5 py-1 text-[11px] font-semibold text-success shadow-sm backdrop-blur"
+                          : "absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-destructive-soft/95 px-2.5 py-1 text-[11px] font-semibold text-destructive shadow-sm backdrop-blur"
+                      }
                     >
-                      Pilih produk {item.name}
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                </div>
-              </article>
-            ))}
+                      <span
+                        className={
+                          item.available
+                            ? "size-1.5 rounded-full bg-success"
+                            : "size-1.5 rounded-full bg-destructive"
+                        }
+                      />
+                      {item.available ? "Tersedia" : "Stok habis"}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col px-5 pt-4 pb-5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {duration ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-medium text-primary-soft-foreground">
+                          <Clock3 className="size-3" aria-hidden="true" />
+                          {duration}
+                        </span>
+                      ) : null}
+                      {item.tags.map((tag, index) => (
+                        <span
+                          key={`${tag}-${index}`}
+                          className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <h3 className="mt-3 font-heading text-lg leading-snug font-bold tracking-tight text-foreground">
+                      {item.name}
+                    </h3>
+                    <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+                      <div>
+                        <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                          Harga
+                        </p>
+                        <p className="mt-1 font-heading text-xl font-bold tracking-tight text-foreground">
+                          {rupiah(item.base_price)}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      asChild
+                      size="lg"
+                      variant={item.available ? "default" : "secondary"}
+                      disabled={!item.available || !ready}
+                      className="mt-4 w-full justify-between rounded-xl px-4"
+                    >
+                      <Link
+                        to="/$slug/listings/$listingId"
+                        params={{ slug: api.slug, listingId: item.id }}
+                        disabled={!item.available || !ready}
+                      >
+                        Pilih produk {item.name}
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
 
